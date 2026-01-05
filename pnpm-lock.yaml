@@ -11,10 +11,19 @@ importers:
       hono:
         specifier: ^4.11.3
         version: 4.11.3
+      hono-party:
+        specifier: ^1.0.0
+        version: 1.0.0(@cloudflare/workers-types@4.20260103.0)(hono@4.11.3)(partyserver@0.1.0(@cloudflare/workers-types@4.20260103.0))
+      partyserver:
+        specifier: ^0.1.0
+        version: 0.1.0(@cloudflare/workers-types@4.20260103.0)
     devDependencies:
+      '@cloudflare/workers-types':
+        specifier: ^4.20250109.0
+        version: 4.20260103.0
       wrangler:
         specifier: ^4.4.0
-        version: 4.54.0
+        version: 4.54.0(@cloudflare/workers-types@4.20260103.0)
 
 packages:
 
@@ -60,6 +69,9 @@ packages:
     engines: {node: '>=16'}
     cpu: [x64]
     os: [win32]
+
+  '@cloudflare/workers-types@4.20260103.0':
+    resolution: {integrity: sha512-jANmoGpJcXARnwlkvrQOeWyjYD1quTfHcs+++Z544XRHOSfLc4XSlts7snIhbiIGgA5bo66zDhraF+9lKUr2hw==}
 
   '@cspotcode/source-map-support@0.8.1':
     resolution: {integrity: sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw==}
@@ -409,6 +421,13 @@ packages:
   glob-to-regexp@0.4.1:
     resolution: {integrity: sha512-lkX1HJXwyMcprw/5YUZc2s7DrpAiHB21/V+E1rHUrVNokkvB6bqMzT0VfV6/86ZNabt1k14YOIaT7nDvOX3Iiw==}
 
+  hono-party@1.0.0:
+    resolution: {integrity: sha512-NBLCyhmEvz/WkA/iB3dqhew+vqPJSiV4NQo2JOmzzO9KWZGOiABR/waPTip1AP1Vb/lfV16ars0o4+PSxtuaEw==}
+    peerDependencies:
+      '@cloudflare/workers-types': ^4.20240729.0
+      hono: ^4.6.17
+      partyserver: ^0.1.0
+
   hono@4.11.3:
     resolution: {integrity: sha512-PmQi306+M/ct/m5s66Hrg+adPnkD5jiO6IjA7WhWw0gSBSo1EcRegwuI1deZ+wd5pzCGynCcn2DprnE4/yEV4w==}
     engines: {node: '>=16.9.0'}
@@ -429,6 +448,16 @@ packages:
     resolution: {integrity: sha512-k6kIoXwGVqlPZb0hcn+X7BmnK+8BjIIkusQPY22kCo2RaQJ/LzAjtxHQdGXerlHSnJyQivDQsL6BJHMpQfUFyw==}
     engines: {node: '>=18.0.0'}
     hasBin: true
+
+  nanoid@5.1.6:
+    resolution: {integrity: sha512-c7+7RQ+dMB5dPwwCp4ee1/iV/q2P6aK1mTZcfr1BTuVlyW9hJYiMPybJCcnBlQtuSmTIWNeazm/zqNoZSSElBg==}
+    engines: {node: ^18 || >=20}
+    hasBin: true
+
+  partyserver@0.1.0:
+    resolution: {integrity: sha512-rtJ9ztQOglaheNfFUn+5RSZAoyC8se4LGq1SLWAE+zkk7w5Exw9bH0Aqh0HVewnyU3zuzinnbPNp+55DzA90yg==}
+    peerDependencies:
+      '@cloudflare/workers-types': ^4.20240729.0
 
   path-to-regexp@6.3.0:
     resolution: {integrity: sha512-Yhpw4T9C6hPpgPeA28us07OJeqZ5EzQTkbfwuhsUg0c237RomFoETJgmp2sa3F/41gfLE6G5cqcYwznmeEeOlQ==}
@@ -528,6 +557,8 @@ snapshots:
 
   '@cloudflare/workerd-windows-64@1.20251210.0':
     optional: true
+
+  '@cloudflare/workers-types@4.20260103.0': {}
 
   '@cspotcode/source-map-support@0.8.1':
     dependencies:
@@ -780,6 +811,12 @@ snapshots:
 
   glob-to-regexp@0.4.1: {}
 
+  hono-party@1.0.0(@cloudflare/workers-types@4.20260103.0)(hono@4.11.3)(partyserver@0.1.0(@cloudflare/workers-types@4.20260103.0)):
+    dependencies:
+      '@cloudflare/workers-types': 4.20260103.0
+      hono: 4.11.3
+      partyserver: 0.1.0(@cloudflare/workers-types@4.20260103.0)
+
   hono@4.11.3: {}
 
   is-arrayish@0.3.4: {}
@@ -805,6 +842,13 @@ snapshots:
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
+
+  nanoid@5.1.6: {}
+
+  partyserver@0.1.0(@cloudflare/workers-types@4.20260103.0):
+    dependencies:
+      '@cloudflare/workers-types': 4.20260103.0
+      nanoid: 5.1.6
 
   path-to-regexp@6.3.0: {}
 
@@ -863,7 +907,7 @@ snapshots:
       '@cloudflare/workerd-linux-arm64': 1.20251210.0
       '@cloudflare/workerd-windows-64': 1.20251210.0
 
-  wrangler@4.54.0:
+  wrangler@4.54.0(@cloudflare/workers-types@4.20260103.0):
     dependencies:
       '@cloudflare/kv-asset-handler': 0.4.1
       '@cloudflare/unenv-preset': 2.7.13(unenv@2.0.0-rc.24)(workerd@1.20251210.0)
@@ -874,6 +918,7 @@ snapshots:
       unenv: 2.0.0-rc.24
       workerd: 1.20251210.0
     optionalDependencies:
+      '@cloudflare/workers-types': 4.20260103.0
       fsevents: 2.3.3
     transitivePeerDependencies:
       - bufferutil
