@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WebSocket Chat</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #1a1a2e; color: #eee; height: 100vh; display: flex; flex-direction: column; }
+    .container { max-width: 600px; margin: 0 auto; padding: 20px; width: 100%; flex: 1; display: flex; flex-direction: column; }
+    h1 { text-align: center; margin-bottom: 20px; color: #00d4ff; }
+    .status { text-align: center; padding: 10px; border-radius: 8px; margin-bottom: 10px; }
+    .status.connected { background: #0a3d0a; color: #4caf50; }
+    .status.disconnected { background: #3d0a0a; color: #f44336; }
+    .messages { flex: 1; overflow-y: auto; background: #16213e; border-radius: 8px; padding: 15px; margin-bottom: 15px; }
+    .message { margin-bottom: 10px; padding: 10px; border-radius: 8px; }
+    .message.chat { background: #0f3460; }
+    .message.system { background: #1a1a2e; color: #888; font-style: italic; text-align: center; }
+    .message .username { font-weight: bold; color: #00d4ff; margin-right: 8px; }
+    .message .time { font-size: 0.75em; color: #666; margin-left: 8px; }
+    .input-area { display: flex; gap: 10px; }
+    .input-area input { flex: 1; padding: 12px; border: none; border-radius: 8px; background: #16213e; color: #eee; font-size: 16px; }
+    .input-area input:focus { outline: 2px solid #00d4ff; }
+    .input-area button { padding: 12px 24px; border: none; border-radius: 8px; background: #00d4ff; color: #1a1a2e; font-weight: bold; cursor: pointer; }
+    .input-area button:hover { background: #00b4d8; }
+    .username-setup { text-align: center; margin-bottom: 15px; }
+    .username-setup input { padding: 8px 12px; border: none; border-radius: 8px; background: #16213e; color: #eee; width: 200px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>WebSocket Chat</h1>
+    <div class="status disconnected" id="status">Disconnected</div>
+    <div class="username-setup">
+      <input type="text" id="username" placeholder="Enter username">
+    </div>
+    <div class="messages" id="messages"></div>
+    <div class="input-area">
+      <input type="text" id="messageInput" placeholder="Type a message..." autocomplete="off">
+      <button onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import PartySocket from "https://cdn.jsdelivr.net/npm/partysocket@1.0.2/+esm";
+
+    const messagesEl = document.getElementById('messages');
+    const statusEl = document.getElementById('status');
+    const messageInput = document.getElementById('messageInput');
+    const usernameInput = document.getElementById('username');
+    const defaultUsername = 'Anonymous' + String(Math.floor(Math.random() * 100)).padStart(2, '0');
+    usernameInput.value = defaultUsername;
+
+    const ws = new PartySocket({
+      host: location.host,
+      party: 'chat-room',
+      room: 'main',
+	  maxRetries: 3,
+    });
+
+    ws.addEventListener('open', () => {
+      statusEl.textContent = 'Connected';
+      statusEl.className = 'status connected';
+    });
+
+    ws.addEventListener('close', () => {
+      statusEl.textContent = 'Disconnected - Reconnecting...';
+      statusEl.className = 'status disconnected';
+    });
+
+    ws.addEventListener('error', (err) => {
+      console.error('WebSocket error:', err);
+    });
+
+    ws.addEventListener('message', (event) => {
+      const data = JSON.parse(event.data);
+
+      if (data.type === 'history') {
+        data.messages.forEach(msg => addMessage(msg, 'chat'));
+      } else if (data.type === 'chat') {
+        addMessage(data, 'chat');
+      } else if (data.type === 'system') {
+        addMessage({ message: data.message }, 'system');
+      }
+
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    });
+
+    function addMessage(data, type) {
+      const div = document.createElement('div');
+      div.className = 'message ' + type;
+
+      if (type === 'chat') {
+        const time = new Date(data.timestamp).toLocaleTimeString();
+        div.innerHTML = '<span class="username">' + escapeHtml(data.username) + '</span>' +
+                        '<span>' + escapeHtml(data.message) + '</span>' +
+                        '<span class="time">' + time + '</span>';
+      } else {
+        div.textContent = data.message;
+      }
+
+      messagesEl.appendChild(div);
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    window.sendMessage = function() {
+      const message = messageInput.value.trim();
+      if (!message || ws.readyState !== WebSocket.OPEN) return;
+
+      ws.send(JSON.stringify({
+        type: 'chat',
+        username: usernameInput.value || defaultUsername,
+        message: message
+      }));
+
+      messageInput.value = '';
+    }
+
+    messageInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') window.sendMessage();
+    });
+  </script>
+</body>
+</html>
